@@ -13,7 +13,8 @@ defmodule CaptainHomeworkWeb.HomeDashboardTest do
       for index <- 1..12 do
         exam(lesson)
         |> Ecto.Changeset.change(
-          inserted_at: DateTime.add(~U[2026-11-01 12:00:00.000000Z], index),
+          inserted_at: DateTime.add(~U[2026-11-01 12:00:00.000000Z], -index),
+          updated_at: DateTime.add(~U[2026-11-02 12:00:00.000000Z], index),
           format: if(index == 12, do: "flashcard", else: "classic")
         )
         |> Repo.update!()

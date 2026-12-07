@@ -22,7 +22,17 @@ defmodule CaptainHomeworkWeb.QuestionComponents do
   def question_content(assigns) do
     {prompt, text} = content(assigns.question, assigns.mode)
     support_text = readable_text(assigns.question["support_text"] || "")
-    assigns = assign(assigns, prompt: prompt, text: text, support_text: support_text)
+
+    legend_mode =
+      legend_mode(assigns.question, assigns.images || assigns.question["images"] || [])
+
+    assigns =
+      assign(assigns,
+        prompt: prompt,
+        text: text,
+        support_text: support_text,
+        legend_mode: legend_mode
+      )
 
     ~H"""
     <div class={["question-content", "question-content-#{@mode}"]}>
@@ -47,6 +57,7 @@ defmodule CaptainHomeworkWeb.QuestionComponents do
         exam={@exam}
         profile={@profile}
         sources={@images}
+        legend_mode={@legend_mode}
       />
       <.question_audio question={@question} exam={@exam} profile={@profile} src={@audio_src} />
       <.question_text
@@ -65,7 +76,7 @@ defmodule CaptainHomeworkWeb.QuestionComponents do
         text={@text}
       />
       <.diagram
-        :if={@question["type"] == "diagram" and is_map(@question["diagram"])}
+        :if={is_nil(@legend_mode) and @question["type"] == "diagram" and is_map(@question["diagram"])}
         question={@question}
       />
     </div>
@@ -249,6 +260,16 @@ defmodule CaptainHomeworkWeb.QuestionComponents do
     </div>
     """
   end
+
+  defp legend_mode(%{"type" => "diagram", "diagram" => %{"nodes" => [_ | _] = nodes}}, [_image]) do
+    cond do
+      Enum.all?(nodes, &match?(%{"shape" => "marker"}, &1)) -> :markers
+      Enum.all?(nodes, &(&1["shape"] in ~w(rect ellipse))) -> :legacy_boxes
+      true -> nil
+    end
+  end
+
+  defp legend_mode(_, _), do: nil
 
   def response_kind(type) do
     case type do

@@ -671,6 +671,8 @@ defmodule CaptainHomeworkWeb.CoreComponents do
   attr :profile, :map, default: nil
   attr :sources, :list, default: nil
 
+  attr :legend_mode, :atom, default: nil
+
   def question_images(assigns) do
     sources =
       assigns.sources ||
@@ -690,12 +692,35 @@ defmodule CaptainHomeworkWeb.CoreComponents do
 
     ~H"""
     <div :if={@sources != []} class="question-illustrations">
-      <img
-        :for={asset <- @sources}
-        id={"question-image-#{@question["id"]}-#{asset.id}"}
-        src={asset.src}
-        alt={asset.alt}
-      />
+      <%= for asset <- @sources do %>
+        <%= if @legend_mode do %>
+          <div
+            class="legend-illustration"
+            id={"legend-#{@question["id"]}-#{asset.id}-#{:erlang.phash2({asset.src, @question["diagram"]})}"}
+            phx-hook={@legend_mode == :legacy_boxes && "LegacyLegendBoxes"}
+            phx-update={@legend_mode == :legacy_boxes && "ignore"}
+          >
+            <div class="legend-image">
+              <img
+                id={"question-image-#{@question["id"]}-#{asset.id}"}
+                src={asset.src}
+                alt={asset.alt}
+              />
+              <span
+                :for={node <- @question["diagram"]["nodes"]}
+                class="legend-marker"
+                hidden={@legend_mode == :legacy_boxes}
+                style={"left: #{(node["x"] + node["width"] / 2) / 5}%; top: #{(node["y"] + node["height"] / 2) / 3}%"}
+              >
+                {node["label"]}
+              </span>
+            </div>
+            <.diagram :if={@legend_mode == :legacy_boxes} question={@question} />
+          </div>
+        <% else %>
+          <img id={"question-image-#{@question["id"]}-#{asset.id}"} src={asset.src} alt={asset.alt} />
+        <% end %>
+      <% end %>
     </div>
     """
   end

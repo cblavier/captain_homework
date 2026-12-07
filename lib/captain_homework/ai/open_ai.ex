@@ -42,11 +42,14 @@ defmodule CaptainHomework.AI.OpenAI do
   #{@subject_rules}
   #{CaptainHomework.Exams.Listening.instructions()}
     #{CaptainHomework.Exams.Pronunciation.instructions()}
-  Pour diagram, le composant affiche un SVG autonome de 500 × 300 unités, séparé des images ressources.
-  Les coordonnées x/y et les dimensions width/height sont exprimées dans ce repère : x + width ≤ 500,
-  y + height ≤ 300, dimensions strictement positives, label égal à un identifiant de slots.
-  Les nœuds doivent former un schéma identifiable. Ils ne sont pas superposés à une carte ou à une image.
-  Si un document ne peut pas être représenté par ces formes, choisis un autre type autorisé adapté.
+  Pour diagram, utilise un repère de 500 × 300 unités. x,y est le coin supérieur gauche de chaque
+  zone, width,height ses dimensions positives ; x + width ≤ 500, y + height ≤ 300.
+  Chaque zone porte le numéro du slot correspondant. Pour légender une illustration source, mets
+  son seul identifiant dans image_ids et utilise shape="marker" pour tous les nœuds. Le repère
+  couvre exactement l'image affichée après recadrage, du coin supérieur gauche au coin inférieur
+  droit. Seul le numéro sera affiché au centre de chaque zone. Centre-le dans la case de légende
+  correspondante ou près de l'élément à identifier, sans masquer les indices de l'exercice.
+  Sans image source, utilise rect ou ellipse pour construire un schéma autonome identifiable.
 
   Tous les éléments nécessaires pour répondre doivent se trouver dans les leçons ou dans les supports
   réellement affichés avec la question (texte, image, tableau ou document commun).
@@ -1593,8 +1596,7 @@ defmodule CaptainHomework.AI.OpenAI do
     Pour mcq : une seule bonne réponse ; answer doit être exactement une option.
     Pour cloze : les trous figurent dans text sous la forme {{1}}, {{2}}, etc. slots contient ces numéros.
     Pour reading : prompt contient la question ; le document est fourni dans text ou dans une image lisible, sans transcription redondante. Toute réponse hors du cours doit se trouver dans ce document.
-    Pour diagram : construis un schéma simple dans un repère 500 × 300, avec des formes rect ou ellipse, identifiées uniquement par les numéros de slots. x,y indiquent le coin supérieur gauche. Les formes doivent tenir dans le repère. Aucun nom de réponse dans l'image. Si un schéma pertinent n'est pas réalisable avec ces formes, choisis un autre type.
-    Un diagram doit représenter un objet ou une organisation identifiable grâce aux formes et à leur disposition, jamais une simple liste de cases numérotées sans signification visuelle. Chaque champ numéroté attend le nom de l’élément repéré ; indique-le clairement dans prompt.
+    Pour diagram, chaque champ numéroté attend le nom de l’élément repéré ; indique-le dans prompt.
     INTERDIT : une liste de définitions accompagnée d’ovales ou rectangles portant seulement les numéros correspondants. Même avec les définitions visibles, ce dessin est décoratif. Test obligatoire : si retirer le dessin ne change pas la résolution de la question, utilise un autre type et mets diagram à null.
     Pour une définition isolée, respecte le type du catalogue : la notion est dans text si la consigne est fixe ; sinon prompt formule la demande complète. slots est vide et diagram null. Pour plusieurs définitions, utilise cloze : chaque définition figure dans text avec son trou, par exemple « Personne sans habitat fixe : {{1}}. Personne avec un habitat fixe : {{2}}. », slots vaut ["1", "2"] et prompt demande de compléter CHAQUE définition. N’utilise jamais diagram pour ce format.
     Chaque entrée de slots crée un champ de réponse visible : la consigne doit demander de remplir exactement ces champs. Ne demande jamais seulement « le numéro 1 » avec slots ["1", "2", "3", "4", "5"]. Pour cloze et diagram, answer fournit une correspondance explicite numéro → réponse pour TOUS les slots, et rubric répartit les points sur ces mêmes réponses sans dépasser points.
@@ -1635,7 +1637,7 @@ defmodule CaptainHomework.AI.OpenAI do
     Pour chaque exercice repris, image_ids contient les identifiants des illustrations originales
     indispensables parmi les IMAGES RESSOURCES jointes. Elles seront affichées telles quelles dans
     l'énoncé : ne les redessine pas en diagram, ne les remplace pas par une description. Pour une
-    image source à légender, utilise long et demande une réponse numérotée ; diagram reste null.
+    image source à légender, utilise diagram si ce type est autorisé et positionne les numéros sur cette image.
     Une illustration déjà porteuse des réponses ou un corrigé ne doit pas être affiché à l'élève.
     Si aucune image exploitable ne permet un exercice résoluble, choisis un autre exercice du document.
     image_ids vaut [] si aucun support visuel n'est nécessaire. N'invente aucun identifiant.
@@ -1866,6 +1868,8 @@ defmodule CaptainHomework.AI.OpenAI do
     Mémoriser une notion ne signifie pas mémoriser sa position ou son numéro dans un document.
     Demande une reformulation autonome qui nomme l'objet à traduire ou la notion à rappeler.
     Examine aussi la géométrie et les étiquettes du diagram fourni, ainsi que leur cohérence avec slots.
+    Pour shape="marker", le numéro est superposé au centre de la zone dans un repère 500 × 300
+    couvrant toute l’image visible. Vérifie que chaque numéro désigne le bon élément ou la bonne case.
     Ne confonds pas des réponses alternatives
     acceptables avec des éléments tous obligatoires. reason décrit brièvement les défauts à corriger.
     Classe aussi actual_basis : knowledge si la réponse nécessite le cours mémorisé, document si
@@ -2588,7 +2592,7 @@ defmodule CaptainHomework.AI.OpenAI do
   defp question_schema(planned?) do
     node =
       object(%{
-        "shape" => %{"type" => "string", "enum" => ["rect", "ellipse"]},
+        "shape" => %{"type" => "string", "enum" => ["rect", "ellipse", "marker"]},
         "label" => %{"type" => "string", "pattern" => "^[1-9][0-9]?$"},
         "x" => %{"type" => "number", "minimum" => 0, "maximum" => 499.99},
         "y" => %{"type" => "number", "minimum" => 0, "maximum" => 299.99},

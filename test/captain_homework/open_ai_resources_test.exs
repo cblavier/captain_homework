@@ -348,6 +348,7 @@ defmodule CaptainHomework.OpenAIResourcesTest do
         ])
 
       nodes = hd(props["diagram"]["anyOf"])["properties"]["nodes"]
+      assert "marker" in nodes["items"]["properties"]["shape"]["enum"]
       assert nodes["maxItems"] == 20
       assert nodes["items"]["properties"]["x"]["maximum"] < 500
       assert nodes["items"]["properties"]["y"]["maximum"] < 300

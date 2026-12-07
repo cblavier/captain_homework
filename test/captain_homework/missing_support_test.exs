@@ -87,6 +87,11 @@ defmodule CaptainHomework.MissingSupportTest do
 
     assert AI.question_errors(q) == []
 
+    overlay = put_in(q, ["diagram", "nodes"], [Map.put(node, "shape", "marker")])
+    assert AI.question_errors(Map.put(overlay, "image_ids", ["map"])) == []
+    refute AI.question_errors(overlay) == []
+    refute AI.question_errors(Map.put(overlay, "image_ids", ["map", "chart"])) == []
+
     hidden_diagram = Map.merge(q, %{"type" => "mcq", "options" => ["bat", "candle"]})
 
     assert Enum.any?(

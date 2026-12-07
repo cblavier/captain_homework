@@ -198,7 +198,7 @@ defmodule CaptainHomework.AI do
       Map.get(q, "image_ids", []) != [] or
       (is_list(images) and images != []) or
       (q["type"] == "ordering" and q["options"] != []) or
-      (q["type"] == "diagram" and valid_diagram?(q["diagram"], q["slots"]))
+      (q["type"] == "diagram" and valid_diagram?(q))
   end
 
   defp listed_in_prompt?(prompt, number) do
@@ -254,10 +254,10 @@ defmodule CaptainHomework.AI do
           ]
 
       "diagram" ->
-        if valid_diagram?(q["diagram"], q["slots"]),
+        if valid_diagram?(q),
           do: [],
           else: [
-            "schéma : respecte le repère 500 × 300 (x + width ≤ 500 et y + height ≤ 300), les dimensions positives et les numéros de slots ; les formes sont séparées des images, pas superposées"
+            "schéma : respecte le repère 500 × 300 (x + width ≤ 500 et y + height ≤ 300), les dimensions positives et les numéros de slots ; sur une illustration unique, utilise uniquement marker ; pour un schéma autonome, utilise rect ou ellipse"
           ]
 
       _ ->
@@ -267,16 +267,22 @@ defmodule CaptainHomework.AI do
     end
   end
 
-  defp valid_diagram?(%{"nodes" => nodes}, slots)
+  defp valid_diagram?(%{"diagram" => %{"nodes" => nodes}, "slots" => slots} = question)
        when is_list(nodes) and length(nodes) in 1..20 do
+    shapes =
+      if match?([_], question["image_ids"]) and
+           Enum.any?(nodes, &match?(%{"shape" => "marker"}, &1)),
+         do: ["marker"],
+         else: ~w(rect ellipse)
+
     slots != [] and
       Enum.all?(nodes, fn n ->
-        is_map(n) and n["shape"] in ~w(rect ellipse) and n["label"] in slots and
+        is_map(n) and n["shape"] in shapes and n["label"] in slots and
           Enum.all?(~w(x y width height), &(is_number(n[&1]) and n[&1] >= 0 and n[&1] <= 500)) and
           n["width"] > 0 and n["height"] > 0 and n["x"] + n["width"] <= 500 and
           n["y"] + n["height"] <= 300
       end) and Enum.sort(Enum.map(nodes, & &1["label"])) == Enum.sort(slots)
   end
 
-  defp valid_diagram?(_, _), do: false
+  defp valid_diagram?(_), do: false
 end

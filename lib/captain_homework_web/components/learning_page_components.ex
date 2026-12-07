@@ -29,7 +29,17 @@ defmodule CaptainHomeworkWeb.LearningPageComponents do
             <p>{String.slice(page.text, 0, 240)}</p>
           </div>
         </.link>
-        <p :if={page.status == "error"} class="error">{page.error}</p>
+        <button
+          :if={page.status == "error"}
+          id={"retry-ocr-#{page.id}"}
+          type="button"
+          class="button retry-ocr-button"
+          phx-click="retry_ocr"
+          phx-value-id={page.id}
+          phx-disable-with="Relance…"
+        >
+          Retenter OCR
+        </button>
       </.page_card>
     </div>
     """

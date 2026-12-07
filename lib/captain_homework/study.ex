@@ -241,15 +241,15 @@ defmodule CaptainHomework.Study do
         where:
           l.profile_id == ^profile_id and is_nil(e.exam_share_id) and
             is_nil(e.regeneration_source_id),
-        order_by: [desc: e.inserted_at, desc: e.id],
+        order_by: [desc: e.updated_at, desc: e.id],
         limit: ^(limit + 1),
         preload: [lesson: l]
 
     query =
       case Keyword.get(opts, :before) do
-        {inserted_at, id} ->
+        {updated_at, id} ->
           from e in query,
-            where: e.inserted_at < ^inserted_at or (e.inserted_at == ^inserted_at and e.id < ^id)
+            where: e.updated_at < ^updated_at or (e.updated_at == ^updated_at and e.id < ^id)
 
         nil ->
           query
@@ -262,7 +262,7 @@ defmodule CaptainHomework.Study do
     %{
       exams: exams,
       more?: length(results) > limit,
-      cursor: if(last, do: {last.inserted_at, last.id})
+      cursor: if(last, do: {last.updated_at, last.id})
     }
   end
 

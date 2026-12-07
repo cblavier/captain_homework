@@ -688,6 +688,21 @@ defmodule CaptainHomeworkWeb.HomeworkLive do
     {:noreply, socket |> assign(modal: nil) |> refresh_lesson()}
   end
 
+  def handle_event("retry_ocr", %{"id" => id}, socket) do
+    page = Study.get_page!(socket.assigns.profile.id, id)
+
+    if page.kind in ["lesson", "resource"] and page.lesson_id == socket.assigns.lesson.id do
+      {count, _} =
+        Repo.update_all(from(p in Page, where: p.id == ^page.id and p.status == "error"),
+          set: [status: "pending", error: nil]
+        )
+
+      if count == 1, do: launch_ocr(Repo.get!(Page, page.id))
+    end
+
+    {:noreply, refresh_lesson(socket)}
+  end
+
   def handle_event("retry_example", %{"id" => id}, socket) do
     page = Study.get_page!(socket.assigns.profile.id, id)
 

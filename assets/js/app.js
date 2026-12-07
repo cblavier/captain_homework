@@ -17,7 +17,9 @@ import {CopyShareLink} from "./copy_share_link"
 import {ParisDate} from "./paris_date"
 import "./viewport"
 import "./question_regeneration"
+import {LegacyLegendBoxes} from "./legacy_legend_boxes"
 const Hooks = {
+  LegacyLegendBoxes,
   PageDrag,
   ParisDate,
   CopyShareLink,

@@ -249,6 +249,14 @@
 
 .question-illustrations { display: grid; gap: 1rem; margin: 1.5rem 0; }
 .question-illustrations img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.legend-image { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.legend-marker {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
+  min-width: 1.4em; padding: 0 .2em; border: 1px solid currentColor; border-radius: 50%;
+  color: #263449; background: white; text-align: center; font-size: clamp(.75rem, 2vw, 1rem);
+  font-weight: 700; line-height: 1.35;
+}
+.legend-illustration > .diagram { margin-top: 1rem; }
 
 .page-delete-actions { display: flex; justify-content: flex-start; margin-top: 2.5rem; }
 .page-delete-actions .text-button { padding-left: 0; }
@@ -841,7 +849,7 @@ body:has(#flashcard-session) { position: fixed; inset: 0; }
 #home-subject-grid :is(.subject-mobile-summary, .subject-mobile-arrow) { display: none; }
 .home-exam-list { display: grid; gap: 32px; }
 .home-exam-card { position: relative; display: block; min-width: 0; padding: 0 0 0 44px; border-radius: 8px; transition: background-color .15s, box-shadow .15s; }
-.home-exam-card:hover { background: #f3f4f6; box-shadow: 0 0 0 8px #f3f4f6; }
+.home-exam-card:hover { background: var(--soft-background); box-shadow: 0 0 0 8px var(--soft-background); }
 .home-exam-card::before { content: ""; position: absolute; top: 16px; bottom: -48px; left: 15px; width: 2px; background: var(--day-line); }
 .home-exam-card:last-child::before { bottom: 0; }
 .home-exam-card:hover .home-exam-chapter { color: var(--day-ink); }
@@ -1340,6 +1348,8 @@ button.text-button:focus-visible {
 .learning-card-bar .icon-button { flex: 0 0 28px; width: 28px; min-width: 28px; height: 32px; padding: 4px; }
 .learning-card-bar .icon-button .icon { width: 16px; height: 16px; }
 .learning-card-content { background: var(--soft-background); }
+.retry-ocr-button { margin: 12px; background: #bc4444; color: #fff; }
+.retry-ocr-button:hover { background: #a33535; }
 .learning-card .page-preview { border-bottom: 0; background: var(--soft-background); }
 @media (pointer: coarse) {
   .learning-card-bar .icon-button { flex-basis: 44px; width: 44px; min-width: 44px; height: 44px; }

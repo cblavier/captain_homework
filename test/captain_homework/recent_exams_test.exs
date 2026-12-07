@@ -33,6 +33,28 @@ defmodule CaptainHomework.RecentExamsTest do
            }
   end
 
+  test "history orders by last update rather than creation, including across pages" do
+    alice = profile()
+    lesson = lesson(alice)
+
+    controls =
+      for index <- 1..7 do
+        exam(lesson)
+        |> Ecto.Changeset.change(
+          inserted_at: DateTime.add(~U[2026-11-01 12:00:00.000000Z], index),
+          updated_at: DateTime.add(~U[2026-11-02 12:00:00.000000Z], -index)
+        )
+        |> Repo.update!()
+      end
+
+    first = Study.recent_exams(alice.id)
+    second = Study.recent_exams(alice.id, before: first.cursor)
+
+    assert Enum.map(first.exams ++ second.exams, & &1.id) == Enum.map(controls, & &1.id)
+    assert first.more?
+    refute second.more?
+  end
+
   test "cursor pagination handles identical dates and new entries without duplicates" do
     alice = profile()
     lesson = lesson(alice)
@@ -40,7 +62,7 @@ defmodule CaptainHomework.RecentExamsTest do
     controls =
       for _ <- 1..7 do
         exam(lesson)
-        |> Ecto.Changeset.change(inserted_at: ~U[2026-11-01 12:00:00.000000Z])
+        |> Ecto.Changeset.change(updated_at: ~U[2026-11-01 12:00:00.000000Z])
         |> Repo.update!()
       end
 
